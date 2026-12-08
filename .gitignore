@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs & local binaries
+client/dist/
+desktop/bundle/
+desktop/dist-exe/
+*.exe
+
+# Android build artifacts
+client/android/.gradle/
+client/android/app/build/
+client/android/build/
+client/android/capacitor-cordova-android-plugins/build/
+client/android/local.properties
+
+# Environment & logs
+.env
+*.log

@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/room/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!_aether_stream/|sw-download\\.js|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

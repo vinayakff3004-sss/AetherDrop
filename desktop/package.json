@@ -1,0 +1,59 @@
+{
+  "name": "aetherdrop-desktop",
+  "version": "1.0.0",
+  "description": "AetherDrop Desktop Windows Application",
+  "author": "AetherDrop",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "prepare:bundle": "node prepare-bundle.mjs",
+    "build:exe": "node prepare-bundle.mjs && electron-builder --win portable nsis"
+  },
+  "build": {
+    "appId": "com.aetherdrop.desktop",
+    "productName": "AetherDrop",
+    "electronVersion": "33.4.11",
+    "directories": {
+      "output": "dist-exe"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "bundle",
+        "to": "bundle"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "aetherdrop.ico"
+    },
+    "portable": {
+      "artifactName": "AetherDrop-${version}-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "AetherDrop-Setup-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}

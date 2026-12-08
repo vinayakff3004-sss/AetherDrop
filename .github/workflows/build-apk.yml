@@ -1,0 +1,48 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK & accept licenses
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 37
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-37" "platform-tools"
+
+      - name: Install client dependencies and build web bundle
+        working-directory: client
+        run: |
+          npm ci || npm install
+          npm run build
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: client/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload AetherDrop APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AetherDrop-Android-APK
+          path: client/android/app/build/outputs/apk/debug/app-debug.apk
