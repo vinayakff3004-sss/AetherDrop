@@ -20,18 +20,21 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK & accept licenses
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK Platform 37
+      - name: Accept Android SDK licenses & install Platform 37
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-37" "platform-tools"
+          mkdir -p "$ANDROID_HOME/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e" > "$ANDROID_HOME/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > "$ANDROID_HOME/licenses/android-sdk-preview-license"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-37" || sdkmanager --channel=3 "platform-tools" "platforms;android-37" || true
 
       - name: Install client dependencies and build web bundle
         working-directory: client
         run: |
-          npm ci || npm install
+          npm install
           npm run build
           npx cap sync android
 
@@ -39,7 +42,7 @@ jobs:
         working-directory: client/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload AetherDrop APK
         uses: actions/upload-artifact@v4
